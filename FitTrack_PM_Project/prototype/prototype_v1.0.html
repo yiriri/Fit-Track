@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack Prototype v1.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: "#17202e",
+            muted: "#667085",
+            line: "#e5e7eb",
+            mint: "#167a68",
+            coral: "#d66742",
+            amber: "#d98a13",
+            sky: "#2678d9"
+          },
+          boxShadow: {
+            soft: "0 16px 40px rgba(23, 32, 46, 0.12)"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(22, 122, 104, 0.12), transparent 24%),
+        linear-gradient(135deg, #f4f7f9 0%, #eef3f7 100%);
+      color: #17202e;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    .phone {
+      width: min(100vw, 430px);
+      height: min(100vh, 932px);
+      min-height: 760px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .modal {
+      display: none;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .focus-dim {
+      pointer-events: none;
+      opacity: 0.36;
+      filter: grayscale(0.2);
+    }
+
+    .focus-keep {
+      pointer-events: auto;
+      opacity: 1;
+      filter: none;
+      position: relative;
+      z-index: 20;
+    }
+
+    .tab-active {
+      color: #167a68;
+    }
+
+    .tab-active .tab-icon {
+      background: #e6f4f0;
+    }
+
+    .sparkline {
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .toast {
+      transform: translateY(24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 180ms ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen md:grid md:place-items-center">
+  <div id="app" class="phone mx-auto bg-[#f8fafb] md:rounded-[34px] md:border md:border-white md:shadow-soft overflow-hidden relative">
+    <main class="h-full overflow-y-auto pb-24">
+      <section id="dashboard" data-focus-section="dashboard" class="screen active px-5 pt-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm text-muted">今天 · 5月23日</p>
+            <h1 class="mt-1 text-[28px] leading-tight font-bold tracking-normal">FitTrack</h1>
+          </div>
+          <button data-open-modal="goal" data-focus-section="goals" class="h-10 w-10 rounded-full bg-white border border-line grid place-items-center shadow-sm" aria-label="目标设置">
+            <span class="text-lg">◎</span>
+          </button>
+        </div>
+
+        <div class="mt-5 rounded-lg bg-ink text-white p-5" data-focus-section="dashboard">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-white/70">今日热量</p>
+              <div class="mt-1 flex items-end gap-2">
+                <span class="text-4xl font-bold">1,420</span>
+                <span class="mb-1 text-sm text-white/65">/ 1,850 kcal</span>
+              </div>
+            </div>
+            <div class="h-16 w-16 rounded-full border-[7px] border-white/20 border-t-mint grid place-items-center">
+              <span class="text-sm font-semibold">77%</span>
+            </div>
+          </div>
+          <div class="mt-5 grid grid-cols-3 gap-2">
+            <div class="rounded-md bg-white/10 p-3">
+              <p class="text-xs text-white/60">蛋白质</p>
+              <p class="mt-1 text-sm font-semibold">92 / 130g</p>
+            </div>
+            <div class="rounded-md bg-white/10 p-3">
+              <p class="text-xs text-white/60">碳水</p>
+              <p class="mt-1 text-sm font-semibold">144 / 180g</p>
+            </div>
+            <div class="rounded-md bg-white/10 p-3">
+              <p class="text-xs text-white/60">脂肪</p>
+              <p class="mt-1 text-sm font-semibold">42 / 55g</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 grid grid-cols-3 gap-3" data-focus-section="quick">
+          <button data-open-modal="meal" class="rounded-lg bg-white border border-line p-3 text-left shadow-sm">
+            <span class="block h-9 w-9 rounded-full bg-[#e6f4f0] text-mint grid place-items-center text-lg">+</span>
+            <span class="mt-3 block text-sm font-semibold">记饮食</span>
+            <span class="mt-1 block text-xs text-muted">常吃优先</span>
+          </button>
+          <button data-open-modal="workout" class="rounded-lg bg-white border border-line p-3 text-left shadow-sm">
+            <span class="block h-9 w-9 rounded-full bg-[#fff3df] text-amber grid place-items-center text-lg">+</span>
+            <span class="mt-3 block text-sm font-semibold">记训练</span>
+            <span class="mt-1 block text-xs text-muted">边练边记</span>
+          </button>
+          <button data-open-modal="weight" class="rounded-lg bg-white border border-line p-3 text-left shadow-sm">
+            <span class="block h-9 w-9 rounded-full bg-[#eaf2ff] text-sky grid place-items-center text-lg">+</span>
+            <span class="mt-3 block text-sm font-semibold">记体重</span>
+            <span class="mt-1 block text-xs text-muted">趋势优先</span>
+          </button>
+        </div>
+
+        <div class="mt-4 rounded-lg bg-white border border-line p-4" data-focus-section="weight">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-muted">近 30 天体重趋势</p>
+              <h2 class="mt-1 text-xl font-bold">68.4 kg</h2>
+            </div>
+            <span class="rounded-full bg-[#e6f4f0] px-3 py-1 text-xs font-semibold text-mint">距目标 3.4kg</span>
+          </div>
+          <svg viewBox="0 0 320 96" class="mt-4 h-24 w-full">
+            <line x1="8" y1="74" x2="312" y2="74" stroke="#e5e7eb" stroke-width="2" />
+            <line x1="8" y1="42" x2="312" y2="42" stroke="#eef1f4" stroke-width="2" />
+            <polyline class="sparkline" fill="none" stroke="#2678d9" stroke-width="4" points="8,30 45,36 82,33 119,48 156,45 193,58 230,54 267,66 312,62" />
+            <circle cx="312" cy="62" r="5" fill="#2678d9" />
+          </svg>
+        </div>
+
+        <div class="mt-4 rounded-lg bg-white border border-line p-4" data-focus-section="workout">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm text-muted">本周训练</p>
+              <h2 class="mt-1 text-xl font-bold">3 / 4 次</h2>
+            </div>
+            <span class="text-sm font-semibold text-amber">容量 12,480 kg</span>
+          </div>
+          <div class="mt-4 h-3 rounded-full bg-[#f1f3f5] overflow-hidden">
+            <div class="h-full w-3/4 rounded-full bg-amber"></div>
+          </div>
+          <p class="mt-3 text-sm text-muted">最近一次：背部 · 62 分钟 · 480 kcal</p>
+        </div>
+      </section>
+
+      <section id="meal" data-focus-section="meal" class="screen px-5 pt-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm text-muted">快速记录</p>
+            <h1 class="mt-1 text-[28px] leading-tight font-bold tracking-normal">饮食记录</h1>
+          </div>
+          <button data-open-modal="meal" class="h-10 w-10 rounded-full bg-white border border-line grid place-items-center shadow-sm" aria-label="添加饮食">+</button>
+        </div>
+        <div class="rounded-lg bg-white border border-line p-4">
+          <div class="flex gap-2">
+            <button class="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">早餐</button>
+            <button class="rounded-full bg-[#eef1f4] px-4 py-2 text-sm font-semibold">午餐</button>
+            <button class="rounded-full bg-[#eef1f4] px-4 py-2 text-sm font-semibold">晚餐</button>
+            <button class="rounded-full bg-[#eef1f4] px-4 py-2 text-sm font-semibold">加餐</button>
+          </div>
+          <div class="mt-4 flex items-center gap-2 rounded-md bg-[#f4f6f8] px-3 py-3">
+            <span class="text-muted">⌕</span>
+            <input class="w-full bg-transparent text-sm outline-none" value="鸡胸肉" aria-label="搜索食物" />
+          </div>
+        </div>
+
+        <h2 class="mt-6 text-lg font-bold">常吃食物</h2>
+        <div class="mt-3 space-y-3">
+          <button data-open-modal="meal" class="w-full rounded-lg bg-white border border-line p-4 text-left">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-semibold">鸡胸肉</p>
+                <p class="mt-1 text-sm text-muted">100g · 133 kcal · 蛋白质 24g</p>
+              </div>
+              <span class="text-xl text-mint">+</span>
+            </div>
+          </button>
+          <button data-open-modal="meal" class="w-full rounded-lg bg-white border border-line p-4 text-left">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-semibold">燕麦</p>
+                <p class="mt-1 text-sm text-muted">50g · 190 kcal · 碳水 34g</p>
+              </div>
+              <span class="text-xl text-mint">+</span>
+            </div>
+          </button>
+          <button data-open-modal="meal" class="w-full rounded-lg bg-white border border-line p-4 text-left">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-semibold">无糖酸奶</p>
+                <p class="mt-1 text-sm text-muted">150g · 96 kcal · 蛋白质 8g</p>
+              </div>
+              <span class="text-xl text-mint">+</span>
+            </div>
+          </button>
+        </div>
+
+        <h2 class="mt-6 text-lg font-bold">今日已记录</h2>
+        <div class="mt-3 rounded-lg bg-white border border-line p-4">
+          <div class="flex items-center justify-between border-b border-line pb-3">
+            <div>
+              <p class="font-semibold">早餐</p>
+              <p class="text-sm text-muted">燕麦、鸡蛋、咖啡</p>
+            </div>
+            <p class="font-bold">486 kcal</p>
+          </div>
+          <div class="flex items-center justify-between pt-3">
+            <div>
+              <p class="font-semibold">午餐</p>
+              <p class="text-sm text-muted">鸡胸肉、米饭、西兰花</p>
+            </div>
+            <p class="font-bold">612 kcal</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="workout" data-focus-section="workout" class="screen px-5 pt-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm text-muted">边练边记</p>
+            <h1 class="mt-1 text-[28px] leading-tight font-bold tracking-normal">训练记录</h1>
+          </div>
+          <button data-save="训练草稿已创建" class="h-10 w-10 rounded-full bg-white border border-line grid place-items-center shadow-sm" aria-label="新建训练">+</button>
+        </div>
+        <div class="rounded-lg bg-white border border-line p-4">
+          <p class="text-sm text-muted">今天练什么</p>
+          <div class="mt-3 grid grid-cols-4 gap-2">
+            <button class="rounded-md bg-ink py-2 text-sm font-semibold text-white">背部</button>
+            <button class="rounded-md bg-[#eef1f4] py-2 text-sm font-semibold">胸</button>
+            <button class="rounded-md bg-[#eef1f4] py-2 text-sm font-semibold">腿</button>
+            <button class="rounded-md bg-[#eef1f4] py-2 text-sm font-semibold">肩</button>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-lg bg-white border border-line p-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold">高位下拉</h2>
+              <p class="mt-1 text-sm text-muted">背部 · 上次 45kg × 10 × 4</p>
+            </div>
+            <button class="rounded-full bg-[#fff3df] px-3 py-1 text-sm font-semibold text-amber">复制上次</button>
+          </div>
+          <div class="mt-4 grid grid-cols-[48px_1fr_1fr] gap-2 text-xs font-semibold text-muted">
+            <span>组</span><span>重量</span><span>次数</span>
+          </div>
+          <div class="mt-2 space-y-2">
+            <div class="grid grid-cols-[48px_1fr_1fr] gap-2">
+              <div class="rounded-md bg-[#f4f6f8] px-3 py-3 text-center font-semibold">1</div>
+              <input class="rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="45kg" />
+              <input class="rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="10" />
+            </div>
+            <div class="grid grid-cols-[48px_1fr_1fr] gap-2">
+              <div class="rounded-md bg-[#f4f6f8] px-3 py-3 text-center font-semibold">2</div>
+              <input class="rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="45kg" />
+              <input class="rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="10" />
+            </div>
+          </div>
+          <button class="mt-3 w-full rounded-md border border-dashed border-amber py-3 text-sm font-semibold text-amber">新增一组</button>
+        </div>
+
+        <div class="mt-4 rounded-lg bg-white border border-line p-4">
+          <div class="grid grid-cols-2 gap-3">
+            <label>
+              <span class="text-sm text-muted">训练时长</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="62 分钟" />
+            </label>
+            <label>
+              <span class="text-sm text-muted">消耗热量</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="480 kcal" />
+            </label>
+          </div>
+          <button data-save="训练记录已保存" class="mt-4 w-full rounded-md bg-ink py-3 font-semibold text-white">保存训练</button>
+        </div>
+      </section>
+
+      <section id="weight" data-focus-section="weight" class="screen px-5 pt-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm text-muted">趋势优先</p>
+            <h1 class="mt-1 text-[28px] leading-tight font-bold tracking-normal">体重记录</h1>
+          </div>
+          <button data-save="照片入口已打开" class="h-10 w-10 rounded-full bg-white border border-line grid place-items-center shadow-sm" aria-label="添加照片">□</button>
+        </div>
+        <div class="rounded-lg bg-white border border-line p-5">
+          <p class="text-sm text-muted">今日体重</p>
+          <div class="mt-2 flex items-end gap-2">
+            <input class="w-36 bg-transparent text-5xl font-bold outline-none" value="68.4" />
+            <span class="mb-2 text-lg font-semibold text-muted">kg</span>
+          </div>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <label>
+              <span class="text-sm text-muted">体脂率</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" placeholder="可选" />
+            </label>
+            <label>
+              <span class="text-sm text-muted">腰围</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" placeholder="可选" />
+            </label>
+          </div>
+          <textarea class="mt-3 h-24 w-full resize-none rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" placeholder="备注：比如昨晚聚餐、睡眠差、水肿等"></textarea>
+          <button class="mt-3 w-full rounded-md border border-dashed border-sky py-3 text-sm font-semibold text-sky">添加照片</button>
+          <button data-save="体重记录已保存" class="mt-4 w-full rounded-md bg-ink py-3 font-semibold text-white">保存体重</button>
+        </div>
+
+        <div class="mt-4 rounded-lg bg-white border border-line p-4">
+          <p class="text-sm text-muted">趋势解读</p>
+          <p class="mt-2 text-sm leading-6">过去 7 天周平均体重下降 0.4kg，单日波动正常。建议继续观察周平均值，而不是只看今天。</p>
+        </div>
+      </section>
+
+      <section id="report" data-focus-section="report" class="screen px-5 pt-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm text-muted">2026年第21周</p>
+            <h1 class="mt-1 text-[28px] leading-tight font-bold tracking-normal">周复盘</h1>
+          </div>
+          <button data-save="周报已标记已读" class="h-10 w-10 rounded-full bg-white border border-line grid place-items-center shadow-sm" aria-label="标记已读">✓</button>
+        </div>
+        <div class="rounded-lg bg-ink p-5 text-white">
+          <p class="text-sm text-white/65">本周结论</p>
+          <h2 class="mt-2 text-2xl font-bold leading-tight">热量控制稳定，训练差 1 次，体重趋势向目标靠近。</h2>
+        </div>
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <div class="rounded-lg bg-white border border-line p-4">
+            <p class="text-sm text-muted">平均热量</p>
+            <p class="mt-2 text-2xl font-bold">1,760</p>
+            <p class="text-xs text-mint">低于目标 90 kcal</p>
+          </div>
+          <div class="rounded-lg bg-white border border-line p-4">
+            <p class="text-sm text-muted">训练完成</p>
+            <p class="mt-2 text-2xl font-bold">3 / 4</p>
+            <p class="text-xs text-amber">还差 1 次</p>
+          </div>
+        </div>
+        <div class="mt-4 rounded-lg bg-white border border-line p-4">
+          <h2 class="text-lg font-bold">关键发现</h2>
+          <ul class="mt-3 space-y-3 text-sm leading-6">
+            <li class="rounded-md bg-[#f4f6f8] p-3">蛋白质平均完成率 82%，可能影响训练恢复。</li>
+            <li class="rounded-md bg-[#f4f6f8] p-3">周三和周五热量超过目标，均出现在晚餐后。</li>
+            <li class="rounded-md bg-[#f4f6f8] p-3">背部训练容量比上周提升 8%，训练推进稳定。</li>
+          </ul>
+        </div>
+        <div class="mt-4 rounded-lg bg-white border border-line p-4">
+          <h2 class="text-lg font-bold">下周建议</h2>
+          <p class="mt-2 text-sm leading-6 text-muted">保持当前热量目标，优先把每日蛋白质补到 120g 以上；训练计划中补齐一次腿部训练。</p>
+        </div>
+      </section>
+
+      <section id="goals" data-focus-section="goals" class="screen px-5 pt-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-sm text-muted">首次必填</p>
+            <h1 class="mt-1 text-[28px] leading-tight font-bold tracking-normal">目标设置</h1>
+          </div>
+          <button data-route="dashboard" class="h-10 w-10 rounded-full bg-white border border-line grid place-items-center shadow-sm" aria-label="返回首页">×</button>
+        </div>
+        <div class="rounded-lg bg-white border border-line p-4">
+          <div class="grid grid-cols-2 gap-3">
+            <label>
+              <span class="text-sm text-muted">当前体重</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="68.4 kg" />
+            </label>
+            <label>
+              <span class="text-sm text-muted">目标体重</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="65 kg" />
+            </label>
+            <label class="col-span-2">
+              <span class="text-sm text-muted">每日热量目标</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="1850 kcal" />
+            </label>
+            <label>
+              <span class="text-sm text-muted">蛋白质</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="130 g" />
+            </label>
+            <label>
+              <span class="text-sm text-muted">碳水</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="180 g" />
+            </label>
+            <label>
+              <span class="text-sm text-muted">脂肪</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="55 g" />
+            </label>
+            <label>
+              <span class="text-sm text-muted">每周训练</span>
+              <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="4 次" />
+            </label>
+          </div>
+          <button data-save="目标已更新" class="mt-4 w-full rounded-md bg-ink py-3 font-semibold text-white">保存目标</button>
+        </div>
+      </section>
+    </main>
+
+    <nav id="bottomNav" class="absolute bottom-0 left-0 right-0 border-t border-line bg-white/95 backdrop-blur">
+      <div class="grid grid-cols-5 px-2 py-2 text-xs font-semibold text-muted">
+        <button data-route="dashboard" class="tab tab-active flex flex-col items-center gap-1 py-1">
+          <span class="tab-icon h-8 w-8 rounded-full grid place-items-center">⌂</span>
+          首页
+        </button>
+        <button data-route="meal" class="tab flex flex-col items-center gap-1 py-1">
+          <span class="tab-icon h-8 w-8 rounded-full grid place-items-center">◒</span>
+          饮食
+        </button>
+        <button data-route="workout" class="tab flex flex-col items-center gap-1 py-1">
+          <span class="tab-icon h-8 w-8 rounded-full grid place-items-center">▣</span>
+          训练
+        </button>
+        <button data-route="weight" class="tab flex flex-col items-center gap-1 py-1">
+          <span class="tab-icon h-8 w-8 rounded-full grid place-items-center">◇</span>
+          体重
+        </button>
+        <button data-route="report" class="tab flex flex-col items-center gap-1 py-1">
+          <span class="tab-icon h-8 w-8 rounded-full grid place-items-center">☰</span>
+          周报
+        </button>
+      </div>
+    </nav>
+
+    <div id="mealModal" class="modal absolute inset-0 z-30 items-end bg-black/35">
+      <div class="w-full rounded-t-[24px] bg-white p-5">
+        <div class="mx-auto h-1 w-10 rounded-full bg-line"></div>
+        <h2 class="mt-5 text-xl font-bold">添加食物</h2>
+        <p class="mt-1 text-sm text-muted">鸡胸肉 · 早餐</p>
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <label>
+            <span class="text-sm text-muted">份量</span>
+            <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="100" />
+          </label>
+          <label>
+            <span class="text-sm text-muted">单位</span>
+            <input class="mt-2 w-full rounded-md bg-[#f4f6f8] px-3 py-3 outline-none" value="g" />
+          </label>
+        </div>
+        <div class="mt-4 grid grid-cols-4 gap-2 text-center">
+          <div class="rounded-md bg-[#f4f6f8] p-3"><p class="text-xs text-muted">热量</p><p class="font-bold">133</p></div>
+          <div class="rounded-md bg-[#f4f6f8] p-3"><p class="text-xs text-muted">蛋白</p><p class="font-bold">24g</p></div>
+          <div class="rounded-md bg-[#f4f6f8] p-3"><p class="text-xs text-muted">碳水</p><p class="font-bold">0g</p></div>
+          <div class="rounded-md bg-[#f4f6f8] p-3"><p class="text-xs text-muted">脂肪</p><p class="font-bold">3g</p></div>
+        </div>
+        <div class="mt-5 grid grid-cols-2 gap-3">
+          <button data-close-modal class="rounded-md bg-[#eef1f4] py-3 font-semibold">取消</button>
+          <button data-save="饮食记录已保存" class="rounded-md bg-ink py-3 font-semibold text-white">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast absolute left-5 right-5 bottom-24 z-40 rounded-md bg-ink px-4 py-3 text-center text-sm font-semibold text-white shadow-soft">已保存</div>
+  </div>
+
+  <script>
+    const screens = Array.from(document.querySelectorAll(".screen"));
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+    const toast = document.getElementById("toast");
+    const mealModal = document.getElementById("mealModal");
+    const params = new URLSearchParams(window.location.search);
+    const focus = params.get("focus");
+
+    function showRoute(route) {
+      const target = route || "dashboard";
+      screens.forEach((screen) => {
+        screen.classList.toggle("active", screen.id === target);
+      });
+      tabs.forEach((tab) => {
+        tab.classList.toggle("tab-active", tab.dataset.route === target);
+      });
+      if (window.location.hash !== "#" + target) {
+        history.replaceState(null, "", "#" + target);
+      }
+      applyFocus();
+    }
+
+    function applyFocus() {
+      if (!focus) return;
+      document.querySelectorAll("[data-focus-section]").forEach((node) => {
+        const hasFocusedChild = node.querySelector(`[data-focus-section="${focus}"]`);
+        const keep = node.dataset.focusSection === focus || Boolean(hasFocusedChild);
+        node.classList.toggle("focus-keep", keep);
+        node.classList.toggle("focus-dim", !keep);
+      });
+      tabs.forEach((tab) => {
+        const keep = tab.dataset.route === focus || (focus === "quick" && tab.dataset.route === "dashboard");
+        tab.classList.toggle("focus-keep", keep);
+        tab.classList.toggle("focus-dim", !keep);
+      });
+    }
+
+    function notify(message) {
+      toast.textContent = message || "已保存";
+      toast.classList.add("show");
+      mealModal.classList.remove("open");
+      window.setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => showRoute(tab.dataset.route));
+    });
+
+    document.querySelectorAll("[data-route]:not(.tab)").forEach((button) => {
+      button.addEventListener("click", () => showRoute(button.dataset.route));
+    });
+
+    document.querySelectorAll("[data-open-modal]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const modal = button.dataset.openModal;
+        if (modal === "meal") mealModal.classList.add("open");
+        if (modal === "workout") showRoute("workout");
+        if (modal === "weight") showRoute("weight");
+        if (modal === "goal") showRoute("goals");
+      });
+    });
+
+    document.querySelectorAll("[data-close-modal]").forEach((button) => {
+      button.addEventListener("click", () => mealModal.classList.remove("open"));
+    });
+
+    document.querySelectorAll("[data-save]").forEach((button) => {
+      button.addEventListener("click", () => notify(button.dataset.save));
+    });
+
+    window.addEventListener("hashchange", () => showRoute(location.hash.replace("#", "")));
+    showRoute(location.hash.replace("#", "") || (focus && ["meal", "workout", "weight", "report", "goals"].includes(focus) ? focus : "dashboard"));
+  </script>
+</body>
+</html>

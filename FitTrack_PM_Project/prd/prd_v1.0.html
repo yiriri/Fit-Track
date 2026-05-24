@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack PRD v1.0</title>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --paper: #ffffff;
+      --ink: #18202c;
+      --muted: #657083;
+      --line: #e3e7ee;
+      --brand: #167a68;
+      --brand-soft: #e8f4f1;
+      --accent: #d97706;
+      --accent-soft: #fff3df;
+      --blue: #246bce;
+      --blue-soft: #eaf2ff;
+      --danger: #b42318;
+      --danger-soft: #fff0ed;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px;
+      background: #111827;
+      color: #f9fafb;
+      overflow-y: auto;
+    }
+
+    aside h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+
+    aside p {
+      margin: 0 0 24px;
+      color: #b8c1d1;
+      font-size: 13px;
+    }
+
+    nav a {
+      display: block;
+      padding: 8px 0;
+      color: #dbe3ef;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    main {
+      padding: 40px;
+    }
+
+    .doc {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(16, 24, 40, 0.06);
+      overflow: hidden;
+    }
+
+    header {
+      padding: 34px 38px 30px;
+      background: linear-gradient(135deg, #ffffff 0%, #eef7f4 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    select {
+      min-width: 132px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 34px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    header .summary {
+      max-width: 760px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    section {
+      padding: 32px 38px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section:last-child {
+      border-bottom: 0;
+    }
+
+    h2 {
+      margin: 0 0 18px;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    h3 {
+      margin: 28px 0 10px;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .meta-grid,
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .meta,
+    .note,
+    .mini-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .meta b,
+    .mini-card b {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .note {
+      background: var(--brand-soft);
+      border-color: #c7e7df;
+    }
+
+    .warning {
+      background: var(--accent-soft);
+      border-color: #f2cf9c;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 22px;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    th {
+      background: #f1f4f8;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    ul,
+    ol {
+      margin: 10px 0 18px 22px;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    .priority {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .p0 {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .p1 {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .empty {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    code {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #f1f4f8;
+      color: #243042;
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: relative;
+        height: auto;
+      }
+
+      main {
+        padding: 18px;
+      }
+
+      header,
+      section {
+        padding: 24px 20px;
+      }
+
+      .meta-grid,
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <h2>FitTrack PRD</h2>
+      <p>个人健身记录与减脂复盘 App</p>
+      <nav>
+        <a href="#info">项目基本信息</a>
+        <a href="#background">一、需求背景</a>
+        <a href="#competitor">二、竞品分析</a>
+        <a href="#goal">三、需求目标</a>
+        <a href="#users">四、用户与场景</a>
+        <a href="#journey">五、用户旅程</a>
+        <a href="#scope">六、MVP 范围</a>
+        <a href="#features">七、功能清单与逻辑</a>
+        <a href="#rules">八、业务规则</a>
+        <a href="#edge">九、异常与边界</a>
+        <a href="#metrics">十、数据追踪</a>
+        <a href="#roadmap">十一、Roadmap</a>
+        <a href="#references">十二、参考资料</a>
+      </nav>
+    </aside>
+
+    <main>
+      <article class="doc">
+        <header>
+          <div class="topline">
+            <span class="tag">PRD v1.0 · 初版需求文档</span>
+            <label>
+              <span class="empty">版本</span>
+              <select>
+                <option>v1.0 当前版本</option>
+              </select>
+            </label>
+          </div>
+          <h1>FitTrack：个人健身记录与减脂复盘 App</h1>
+          <p class="summary">面向愿意持续记录饮食、训练和体重的健身用户，提供低干扰、低耗时的一体化记录体验，并通过数据看板和周复盘帮助用户理解饮食、训练与体重变化之间的关系。</p>
+        </header>
+
+        <section id="info">
+          <h2>项目基本信息</h2>
+          <div class="meta-grid">
+            <div class="meta"><b>项目名称</b>FitTrack</div>
+            <div class="meta"><b>产品形态</b>移动端 App，高保真 HTML 原型</div>
+            <div class="meta"><b>目标阶段</b>作品集级 0 到 1 产品方案，MVP 验证</div>
+            <div class="meta"><b>核心人群</b>有减脂或健身目标，愿意记录饮食、训练、体重的用户</div>
+            <div class="meta"><b>文档版本</b>v1.0</div>
+            <div class="meta"><b>创建日期</b>2026-05-23</div>
+          </div>
+
+          <h3>版本记录</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>版本</th>
+                <th>日期</th>
+                <th>变更内容</th>
+                <th>负责人</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>v1.0</td>
+                <td>2026-05-23</td>
+                <td>完成需求背景、竞品分析、MVP 范围、核心功能逻辑、用户旅程和业务规则初稿。</td>
+                <td>产品经理</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="background">
+          <h2>一、需求背景</h2>
+          <p>用户在减脂或健身过程中，需要持续关注饮食摄入、体重变化和训练执行情况。但现实使用中，饮食体重记录往往依赖薄荷健康等饮食管理 App，训练动作和组数则可能记录在手机便签、备忘录或单独的训练 App 中。</p>
+          <p>这种分散记录方式会带来三个问题：第一，用户每天需要在多个工具之间切换，记录成本高；第二，训练记录缺少结构化数据，后续无法统计训练容量和训练频率；第三，饮食、训练、体重数据彼此割裂，用户很难复盘“最近体重变化到底是热量摄入、训练执行还是其他因素导致”。</p>
+          <div class="note">
+            <strong>核心机会：</strong>不做大而全的健身平台，而是聚焦“清爽记录 + 数据联动复盘”，帮助用户用一个 App 完成饮食、体重和训练的日常记录，并形成每周可读的减脂复盘。
+          </div>
+
+          <h3>当前用户痛点</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>痛点</th>
+                <th>具体表现</th>
+                <th>影响</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>多工具切换</td>
+                <td>饮食和体重在薄荷健康记录，训练动作在手机便签记录。</td>
+                <td>每天记录时间变长，容易漏记，长期坚持难度上升。</td>
+              </tr>
+              <tr>
+                <td>商业干扰</td>
+                <td>饮食类 App 中广告、会员推荐、商业内容较多。</td>
+                <td>用户打开 App 的目标是快速记录，但注意力被分散。</td>
+              </tr>
+              <tr>
+                <td>训练不可统计</td>
+                <td>便签能写动作，但无法自动计算组数、重量、训练容量和趋势。</td>
+                <td>用户无法判断训练是否稳定推进，也难以复盘训练与体重变化的关系。</td>
+              </tr>
+              <tr>
+                <td>缺少联动分析</td>
+                <td>热量、营养素、体重、训练数据分散在不同地方。</td>
+                <td>用户只能看到单点数据，无法形成整体减脂判断。</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="competitor">
+          <h2>二、竞品分析与机会点</h2>
+          <p>本项目不是要直接挑战成熟平台的内容、食物库或设备生态，而是从个人高频记录场景切入，寻找“现有产品足够强，但对某类用户不够顺手”的空间。</p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>竞品类型</th>
+                <th>代表产品</th>
+                <th>主要优势</th>
+                <th>不足或空白</th>
+                <th>FitTrack 机会点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>饮食与体重管理</td>
+                <td>薄荷健康</td>
+                <td>食物数据库成熟，覆盖热量和营养素；支持体重、体脂、围度等身体数据记录，并有减重方案和商业服务。</td>
+                <td>产品偏平台化和商业化，用户可能感到广告、会员、商城、指导服务等内容干扰；训练记录不是核心场景。</td>
+                <td>强调清爽无广告、快速记录，减少与用户当下任务无关的入口。</td>
+              </tr>
+              <tr>
+                <td>运动内容平台</td>
+                <td>Keep</td>
+                <td>训练课程、跑步、瑜伽、骑行、穿戴设备同步等能力完整，覆盖范围广。</td>
+                <td>更偏运动内容和综合健康平台，对用户自定义力量训练记录、饮食与体重联动复盘的聚焦度不足。</td>
+                <td>不做课程平台，聚焦用户自己的饮食、训练、体重数据闭环。</td>
+              </tr>
+              <tr>
+                <td>力量训练记录</td>
+                <td>Strong</td>
+                <td>动作、组数、重量、休息计时、训练容量、1RM 等力量训练记录能力专业。</td>
+                <td>饮食摄入和减脂目标管理不是主线，适合训练记录但不完整覆盖减脂复盘。</td>
+                <td>吸收结构化训练记录能力，但把训练数据放回减脂目标和体重变化中解释。</td>
+              </tr>
+              <tr>
+                <td>训练记录与社交</td>
+                <td>Hevy</td>
+                <td>训练计划、动作库、训练图表、肌群图、社交关注和 Apple Watch 同步较强。</td>
+                <td>更适合重量训练和社区化记录，饮食与体重变化的联动仍不是核心。</td>
+                <td>MVP 保持个人工具属性，不引入社区，降低信息噪音。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>差异化定位</h3>
+          <div class="card-grid">
+            <div class="mini-card"><b>一体化</b>饮食、体重、训练在一个 App 中形成闭环，减少多工具切换。</div>
+            <div class="mini-card"><b>低干扰</b>首版不引入广告、商城、社区和强会员入口，优先保证记录效率。</div>
+            <div class="mini-card"><b>减脂目标导向</b>看板围绕热量、三大营养素、体重趋势和训练完成度组织。</div>
+            <div class="mini-card"><b>可复盘</b>每周把“吃了多少、练了多少、体重如何变化”整合成可解释的报告。</div>
+          </div>
+        </section>
+
+        <section id="goal">
+          <h2>三、需求目标</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>目标类型</th>
+                <th>描述</th>
+                <th>衡量指标</th>
+                <th>目标值</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>用户价值目标</td>
+                <td>帮助用户在一个 App 内完成饮食、训练、体重记录，降低多工具切换成本。</td>
+                <td>单日核心记录完成率</td>
+                <td>MVP 验证期达到 60% 以上</td>
+              </tr>
+              <tr>
+                <td>效率目标</td>
+                <td>通过常吃食物、食物搜索、动作库和默认模板减少重复输入。</td>
+                <td>单餐记录平均耗时</td>
+                <td>控制在 60 秒以内</td>
+              </tr>
+              <tr>
+                <td>复盘目标</td>
+                <td>帮助用户每周看到饮食、训练和体重变化关系。</td>
+                <td>周复盘查看率</td>
+                <td>连续记录用户中达到 50% 以上</td>
+              </tr>
+              <tr>
+                <td>作品集目标</td>
+                <td>完整体现需求分析、MVP 范围控制、用户旅程、PRD 和高保真原型能力。</td>
+                <td>交付物完整度</td>
+                <td>包含 PRD、原型、流程图和版本记录</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="users">
+          <h2>四、用户与使用场景</h2>
+          <h3>目标用户画像</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>用户类型</th>
+                <th>特征</th>
+                <th>核心诉求</th>
+                <th>典型痛点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>减脂记录型用户</td>
+                <td>有明确体重目标，愿意记录饮食和体重，但不希望被过多内容打扰。</td>
+                <td>知道自己每天热量和营养素是否达标，观察体重趋势。</td>
+                <td>记录麻烦，多个 App 切换，数据看不出因果。</td>
+              </tr>
+              <tr>
+                <td>规律健身用户</td>
+                <td>每周固定训练，想记录动作、重量、组数和训练量。</td>
+                <td>追踪训练容量和训练频率，避免训练随意化。</td>
+                <td>便签无法统计，历史训练不便查询。</td>
+              </tr>
+              <tr>
+                <td>作品集验证用户</td>
+                <td>产品早期可以先以自己和身边健身用户为验证对象。</td>
+                <td>验证记录流程是否顺手，数据看板是否有价值。</td>
+                <td>样本有限，需要通过访谈和可用性测试补充判断。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>高频使用场景</h3>
+          <ul>
+            <li>早餐、午餐、晚餐后，用户打开 App 快速选择常吃食物或搜索食物，完成餐次记录。</li>
+            <li>训练过程中，用户边练边记录部位、动作、重量、次数、组数和训练时长。</li>
+            <li>每天早晨或固定时间，用户输入体重，并可补充备注或照片。</li>
+            <li>每周末，用户查看周复盘，判断热量控制、营养素完成、体重趋势和训练完成度。</li>
+          </ul>
+        </section>
+
+        <section id="journey">
+          <h2>五、用户旅程图</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>阶段</th>
+                <th>触点</th>
+                <th>用户行为</th>
+                <th>痛点/情绪</th>
+                <th>产品机会点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>首次进入</td>
+                <td>App 首页/引导页</td>
+                <td>设置当前体重、目标体重、每日热量、三大营养素、每周训练次数。</td>
+                <td>如果设置项太多会烦躁，但没有目标又无法统计完成率。</td>
+                <td>用分步表单降低压力，并解释每项会用于看板计算。</td>
+              </tr>
+              <tr>
+                <td>日常饮食记录</td>
+                <td>饮食记录页</td>
+                <td>按餐次选择常吃食物或搜索食物，填写份量后保存。</td>
+                <td>重复输入很烦，食物找不到会中断记录。</td>
+                <td>常吃食物前置，自定义食物兜底，保存后自动更新今日热量和营养素进度。</td>
+              </tr>
+              <tr>
+                <td>训练过程记录</td>
+                <td>训练记录页</td>
+                <td>选择训练部位和动作，逐组记录重量、次数、组数，补充训练时长和消耗热量。</td>
+                <td>训练中不适合复杂操作，输入路径过长会放弃记录。</td>
+                <td>使用动作库、上次记录复制、组间快速新增，降低训练中输入成本。</td>
+              </tr>
+              <tr>
+                <td>体重记录</td>
+                <td>体重记录页</td>
+                <td>输入今日体重，可添加备注和照片。</td>
+                <td>单日体重波动容易带来焦虑。</td>
+                <td>默认展示趋势而非单日评价，用备注解释波动原因。</td>
+              </tr>
+              <tr>
+                <td>周复盘</td>
+                <td>周报页</td>
+                <td>查看本周热量、营养素、训练完成度、体重趋势。</td>
+                <td>用户想知道自己做得怎么样，但不想读复杂报告。</td>
+                <td>用简短结论 + 图表说明，突出可行动建议。</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="scope">
+          <h2>六、MVP 范围</h2>
+          <h3>本期必须做</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>模块</th>
+                <th>功能</th>
+                <th>优先级</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>目标设置</td>
+                <td>当前体重、目标体重、每日热量目标、蛋白质/碳水/脂肪目标、每周训练次数目标</td>
+                <td><span class="priority p0">P0</span></td>
+                <td>全部必填，作为看板和周复盘的计算基础。</td>
+              </tr>
+              <tr>
+                <td>饮食记录</td>
+                <td>餐次记录、常吃食物、搜索食物、自定义食物、份量输入</td>
+                <td><span class="priority p0">P0</span></td>
+                <td>支持记录热量、蛋白质、碳水、脂肪。</td>
+              </tr>
+              <tr>
+                <td>训练记录</td>
+                <td>训练部位、动作、每组重量、次数、组数、训练时长、消耗热量</td>
+                <td><span class="priority p0">P0</span></td>
+                <td>结构化替代便签记录，支持训练容量统计。</td>
+              </tr>
+              <tr>
+                <td>体重记录</td>
+                <td>体重数字、备注、照片入口</td>
+                <td><span class="priority p1">P1</span></td>
+                <td>体重数字为 P0；备注和照片作为增强体验放入 P1。</td>
+              </tr>
+              <tr>
+                <td>数据看板</td>
+                <td>热量目标、三大营养素目标、目标完成率、体重趋势</td>
+                <td><span class="priority p0">P0</span></td>
+                <td>首页承载用户每日进度感知。</td>
+              </tr>
+              <tr>
+                <td>周复盘</td>
+                <td>饮食达标、体重趋势、训练次数和训练容量汇总</td>
+                <td><span class="priority p1">P1</span></td>
+                <td>MVP 中先做可阅读报告，不做复杂 AI 建议。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>本期暂不做</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>能力</th>
+                <th>暂不做原因</th>
+                <th>未来规划</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>拍照识别食物</td>
+                <td>识别准确率和模型接入成本高，不影响首版记录闭环。</td>
+                <td>作为 v2.0 智能录入能力。</td>
+              </tr>
+              <tr>
+                <td>扫码识别食品</td>
+                <td>依赖商品数据库，维护成本高。</td>
+                <td>接入第三方商品库或用户共建。</td>
+              </tr>
+              <tr>
+                <td>穿戴设备接入</td>
+                <td>MVP 先验证手动记录和数据复盘价值。</td>
+                <td>后续接入 Apple Health、手环或运动手表数据。</td>
+              </tr>
+              <tr>
+                <td>社区/挑战/打卡广场</td>
+                <td>会增加信息噪音，偏离个人记录工具定位。</td>
+                <td>如后续需要增长再评估。</td>
+              </tr>
+              <tr>
+                <td>复杂 AI 建议</td>
+                <td>需要更丰富的数据和风险控制。</td>
+                <td>先从规则化提示开始，再迭代 AI 分析。</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="features">
+          <h2>七、详细功能清单与基础逻辑</h2>
+          <h3>7.1 首次目标设置</h3>
+          <ul>
+            <li><strong>入口：</strong>用户首次打开 App 或未完成目标设置时自动进入。</li>
+            <li><strong>必填项：</strong>当前体重、目标体重、每日热量目标、蛋白质目标、碳水目标、脂肪目标、每周训练次数目标。</li>
+            <li><strong>校验规则：</strong>体重和目标值必须为正数；每日热量和三大营养素必须大于 0；每周训练次数范围为 0 到 14 次。</li>
+            <li><strong>保存结果：</strong>生成用户目标档案，并作为首页看板、记录页进度条和周复盘的计算依据。</li>
+          </ul>
+
+          <h3>7.2 饮食记录</h3>
+          <ul>
+            <li><strong>餐次：</strong>早餐、午餐、晚餐、加餐四类。</li>
+            <li><strong>录入方式：</strong>从常吃食物快速选择；通过搜索食物库选择；当食物库没有结果时，允许自定义食物。</li>
+            <li><strong>记录字段：</strong>食物名称、份量、单位、热量、蛋白质、碳水、脂肪、所属餐次、记录日期。</li>
+            <li><strong>数据流：</strong>保存餐次记录后，系统自动汇总当日摄入热量和三大营养素，更新目标完成率。</li>
+            <li><strong>常吃食物规则：</strong>用户近 14 天记录次数较高的食物自动进入常吃列表，也允许手动收藏。</li>
+          </ul>
+
+          <h3>7.3 训练记录</h3>
+          <ul>
+            <li><strong>训练基础信息：</strong>训练日期、训练部位、训练时长、消耗热量。</li>
+            <li><strong>动作记录：</strong>动作名称、每组重量、次数、组数；动作可从系统动作库选择或自定义。</li>
+            <li><strong>训练容量：</strong>单个动作容量按 <code>重量 × 次数 × 组数</code> 计算；一次训练总容量为所有动作容量之和。</li>
+            <li><strong>保存结果：</strong>训练次数计入本周训练目标完成度；训练容量进入周复盘和历史趋势。</li>
+            <li><strong>效率设计：</strong>可复制上次同动作记录，训练中快速新增一组。</li>
+          </ul>
+
+          <h3>7.4 体重记录</h3>
+          <ul>
+            <li><strong>核心字段：</strong>日期、体重数字。</li>
+            <li><strong>增强字段：</strong>备注、照片、身体维度，如腰围、体脂率等。</li>
+            <li><strong>展示逻辑：</strong>首页和周复盘优先展示趋势线，避免用户被单日波动误导。</li>
+            <li><strong>备注价值：</strong>用于解释聚餐、水肿、睡眠不足等短期波动原因。</li>
+          </ul>
+
+          <h3>7.5 首页数据看板</h3>
+          <ul>
+            <li><strong>今日概览：</strong>今日摄入热量、热量目标完成率、蛋白质/碳水/脂肪完成率。</li>
+            <li><strong>体重趋势：</strong>默认展示近 30 天体重曲线，并标注目标体重。</li>
+            <li><strong>训练概览：</strong>本周训练次数目标完成度、最近一次训练部位和训练容量。</li>
+            <li><strong>行动入口：</strong>首页提供饮食、训练、体重三个高频记录入口。</li>
+          </ul>
+
+          <h3>7.6 周复盘</h3>
+          <ul>
+            <li><strong>复盘周期：</strong>自然周，用户可在每周末查看。</li>
+            <li><strong>核心内容：</strong>平均每日热量、三大营养素达标情况、体重变化、训练次数、训练容量变化。</li>
+            <li><strong>结论表达：</strong>采用“本周概览 + 关键发现 + 下周建议”的轻量结构。</li>
+            <li><strong>首版边界：</strong>先做规则化分析，不输出医疗、营养处方或强承诺建议。</li>
+          </ul>
+        </section>
+
+        <section id="rules">
+          <h2>八、业务规则</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>规则类别</th>
+                <th>规则说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>食物库</td>
+                <td>MVP 假设系统内置基础食物库，包含名称、单位、热量、蛋白质、碳水、脂肪；用户可新增自定义食物。</td>
+              </tr>
+              <tr>
+                <td>动作库</td>
+                <td>MVP 假设系统内置常见动作库，包含动作名称、训练部位；用户可新增自定义动作。</td>
+              </tr>
+              <tr>
+                <td>目标完成率</td>
+                <td>热量完成率 = 今日摄入热量 / 每日热量目标；营养素完成率同理。完成率可超过 100%。</td>
+              </tr>
+              <tr>
+                <td>训练容量</td>
+                <td>单动作容量 = 重量 × 次数 × 组数；自重动作可将重量字段设为体重或 0，并在后续版本补充更精细规则。</td>
+              </tr>
+              <tr>
+                <td>体重趋势</td>
+                <td>默认展示近 30 天体重变化，周复盘中使用周初和周末体重差值，以及周平均体重作为辅助判断。</td>
+              </tr>
+              <tr>
+                <td>数据编辑</td>
+                <td>用户可修改或删除当天及历史记录；修改后相关看板和周复盘数据重新计算。</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="edge">
+          <h2>九、异常与边界处理</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>场景</th>
+                <th>处理方式</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>首次目标未设置</td>
+                <td>进入 App 后优先展示目标设置流程，完成前不展示完整数据看板。</td>
+              </tr>
+              <tr>
+                <td>食物搜索无结果</td>
+                <td>展示“未找到食物”，提供自定义食物入口。</td>
+              </tr>
+              <tr>
+                <td>训练动作无结果</td>
+                <td>展示自定义动作入口，并让用户选择所属训练部位。</td>
+              </tr>
+              <tr>
+                <td>当日无记录</td>
+                <td>看板显示空状态和快捷记录入口，不用负面文案制造压力。</td>
+              </tr>
+              <tr>
+                <td>数据超过目标</td>
+                <td>完成率可超过 100%，用中性提示说明“已超过今日目标”，避免责备语气。</td>
+              </tr>
+              <tr>
+                <td>断网</td>
+                <td>MVP 原型阶段展示本地保存成功提示；正式开发可采用本地缓存，联网后同步。</td>
+              </tr>
+              <tr>
+                <td>体重短期波动</td>
+                <td>避免根据单日数据给出结论，优先展示趋势和备注。</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="metrics">
+          <h2>十、数据追踪与埋点</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>指标</th>
+                <th>埋点事件</th>
+                <th>产品意义</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>目标设置完成率</td>
+                <td>onboarding_start、goal_saved</td>
+                <td>判断首次使用门槛是否过高。</td>
+              </tr>
+              <tr>
+                <td>饮食记录完成率</td>
+                <td>meal_add_click、food_selected、meal_saved</td>
+                <td>判断饮食记录路径是否顺畅。</td>
+              </tr>
+              <tr>
+                <td>训练记录完成率</td>
+                <td>workout_start、exercise_added、workout_saved</td>
+                <td>判断训练中记录是否可坚持。</td>
+              </tr>
+              <tr>
+                <td>体重记录频率</td>
+                <td>weight_entry_saved</td>
+                <td>判断用户是否能形成稳定体重记录习惯。</td>
+              </tr>
+              <tr>
+                <td>周复盘查看率</td>
+                <td>weekly_report_viewed</td>
+                <td>判断数据复盘是否真的被用户使用。</td>
+              </tr>
+              <tr>
+                <td>常吃食物使用率</td>
+                <td>frequent_food_selected</td>
+                <td>验证快捷记录是否降低输入成本。</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="roadmap">
+          <h2>十一、未来演进规划</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>版本</th>
+                <th>方向</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>v1.0</td>
+                <td>核心记录闭环</td>
+                <td>完成饮食、训练、体重记录，提供首页看板和基础周复盘。</td>
+              </tr>
+              <tr>
+                <td>v1.1</td>
+                <td>记录效率优化</td>
+                <td>复制上一餐、复制上次训练、常吃食物排序、动作模板。</td>
+              </tr>
+              <tr>
+                <td>v1.2</td>
+                <td>复盘增强</td>
+                <td>增加热量差、周平均体重、训练容量趋势和规则化建议。</td>
+              </tr>
+              <tr>
+                <td>v2.0</td>
+                <td>智能化能力</td>
+                <td>探索拍照识别食物、AI 周报解释、穿戴设备数据接入。</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section id="references">
+          <h2>十二、参考资料</h2>
+          <ul>
+            <li><a href="https://apps.apple.com/cn/app/id457856023">薄荷健康 App Store 页面</a>：用于校准其食物库、体重管理、减脂方案、商业服务等功能描述。</li>
+            <li><a href="https://apps.apple.com/cn/app/keep-%E8%B7%91%E6%AD%A5%E5%81%A5%E8%BA%AB%E9%AA%91%E8%A1%8C%E7%91%9C%E4%BC%BD-%E4%B8%80%E9%94%AE%E5%BC%80%E5%8A%A8/id952694580">Keep App Store 页面</a>：用于校准其运动内容、健康数据、穿戴设备和会员订阅相关描述。</li>
+            <li><a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong App Store 页面</a>：用于校准其力量训练记录、训练容量、1RM、休息计时等功能描述。</li>
+            <li><a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy App Store 页面</a>：用于校准其训练计划、动作库、训练图表、肌群图和 Apple Watch 同步等功能描述。</li>
+          </ul>
+          <div class="warning">
+            <strong>说明：</strong>以上竞品分析用于作品集需求分析与机会判断，不代表对竞品体验的完整评测。后续如果要做更严谨的版本，可补充真实截图、功能矩阵、用户评价采样和可用性测试。
+          </div>
+        </section>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

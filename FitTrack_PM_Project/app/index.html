@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitTrack App</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">F</span>
+        <div>
+          <h1>FitTrack</h1>
+          <p>健身记录与减脂复盘</p>
+        </div>
+      </div>
+      <nav class="side-nav" aria-label="主导航">
+        <button class="nav-item active" data-route="dashboard"><span>⌂</span>首页</button>
+        <button class="nav-item" data-route="meals"><span>◒</span>饮食</button>
+        <button class="nav-item" data-route="workouts"><span>▣</span>训练</button>
+        <button class="nav-item" data-route="weight"><span>◇</span>体重</button>
+        <button class="nav-item" data-route="report"><span>☰</span>周复盘</button>
+        <button class="nav-item" data-route="settings"><span>◎</span>目标</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow" id="todayLabel">今天</p>
+          <h2 id="pageTitle">首页</h2>
+        </div>
+        <div class="top-actions">
+          <button class="ghost-btn" id="seedDemoBtn">填充示例</button>
+          <button class="danger-btn" id="clearDataBtn">清空数据</button>
+        </div>
+      </section>
+
+      <section id="onboardingBanner" class="setup-banner hidden">
+        <div>
+          <h3>先设置你的减脂目标</h3>
+          <p>目标会用于计算热量、营养素、体重和训练完成率。</p>
+        </div>
+        <button class="primary-btn" data-route-jump="settings">去设置</button>
+      </section>
+
+      <section id="dashboard" class="view active">
+        <div class="dashboard-grid">
+          <article class="hero-card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">今日热量</p>
+                <h3><span id="todayCalories">0</span><small> / <span id="goalCalories">0</span> kcal</small></h3>
+              </div>
+              <div class="ring" id="calorieRing"><span id="caloriePercent">0%</span></div>
+            </div>
+            <div class="macro-row">
+              <div><span>蛋白质</span><strong id="proteinStat">0 / 0g</strong></div>
+              <div><span>碳水</span><strong id="carbStat">0 / 0g</strong></div>
+              <div><span>脂肪</span><strong id="fatStat">0 / 0g</strong></div>
+            </div>
+          </article>
+
+          <article class="quick-card">
+            <button class="quick-action" data-route-jump="meals"><span>+</span><strong>记饮食</strong><small>常吃优先</small></button>
+            <button class="quick-action" data-route-jump="workouts"><span>+</span><strong>记训练</strong><small>边练边记</small></button>
+            <button class="quick-action" data-route-jump="weight"><span>+</span><strong>记体重</strong><small>趋势优先</small></button>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">近 30 天</p>
+                <h3>体重趋势</h3>
+              </div>
+              <strong id="latestWeight">暂无</strong>
+            </div>
+            <div class="chart" id="weightChart"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">本周训练</p>
+                <h3><span id="weeklyWorkoutCount">0</span> / <span id="weeklyWorkoutGoal">0</span> 次</h3>
+              </div>
+              <strong id="weeklyVolume">0 kg</strong>
+            </div>
+            <div class="progress-track"><span id="workoutProgress"></span></div>
+            <p class="muted" id="lastWorkoutText">还没有训练记录</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="meals" class="view">
+        <div class="content-grid">
+          <form class="form-card" id="mealForm">
+            <h3>添加饮食</h3>
+            <div class="segmented" id="mealTypeGroup">
+              <button type="button" class="active" data-meal-type="早餐">早餐</button>
+              <button type="button" data-meal-type="午餐">午餐</button>
+              <button type="button" data-meal-type="晚餐">晚餐</button>
+              <button type="button" data-meal-type="加餐">加餐</button>
+            </div>
+            <label>搜索食物
+              <input id="foodSearch" type="search" placeholder="输入食物名称" autocomplete="off" />
+            </label>
+            <div class="food-results" id="foodResults"></div>
+            <div class="grid-2">
+              <label>份量
+                <input id="mealAmount" type="number" min="1" value="100" />
+              </label>
+              <label>单位
+                <input id="mealUnit" type="text" value="g" />
+              </label>
+            </div>
+            <div class="nutrition-preview" id="nutritionPreview"></div>
+            <button class="primary-btn" type="submit">保存饮食</button>
+          </form>
+
+          <div class="stack">
+            <article class="panel">
+              <div class="panel-title">
+                <h3>常吃食物</h3>
+                <button class="text-btn" id="customFoodBtn">自定义食物</button>
+              </div>
+              <div id="frequentFoods" class="item-list"></div>
+            </article>
+            <article class="panel">
+              <div class="panel-title">
+                <h3>今日饮食</h3>
+                <strong id="todayMealTotal">0 kcal</strong>
+              </div>
+              <div id="todayMeals" class="item-list"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="workouts" class="view">
+        <div class="content-grid">
+          <form class="form-card" id="workoutForm">
+            <h3>添加训练</h3>
+            <label>训练部位
+              <select id="workoutPart">
+                <option>背部</option>
+                <option>胸部</option>
+                <option>腿部</option>
+                <option>肩部</option>
+                <option>手臂</option>
+                <option>核心</option>
+              </select>
+            </label>
+            <label>动作名称
+              <input id="exerciseName" list="exerciseList" value="高位下拉" />
+              <datalist id="exerciseList"></datalist>
+            </label>
+            <div class="sets-head">
+              <span>组</span><span>重量 kg</span><span>次数</span><span></span>
+            </div>
+            <div id="setsList" class="sets-list"></div>
+            <button type="button" class="secondary-btn" id="addSetBtn">新增一组</button>
+            <div class="grid-2">
+              <label>训练时长 分钟
+                <input id="workoutDuration" type="number" min="1" value="60" />
+              </label>
+              <label>消耗热量 kcal
+                <input id="workoutBurn" type="number" min="0" value="420" />
+              </label>
+            </div>
+            <p class="calc-line">预计训练容量：<strong id="volumePreview">0 kg</strong></p>
+            <button class="primary-btn" type="submit">保存训练</button>
+          </form>
+
+          <article class="panel">
+            <div class="panel-title">
+              <h3>训练历史</h3>
+              <strong id="workoutSummary">0 次</strong>
+            </div>
+            <div id="workoutHistory" class="item-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="weight" class="view">
+        <div class="content-grid">
+          <form class="form-card" id="weightForm">
+            <h3>记录体重</h3>
+            <label>今日体重 kg
+              <input id="weightValue" type="number" min="20" max="250" step="0.1" placeholder="例如 68.4" />
+            </label>
+            <div class="grid-2">
+              <label>体脂率 %
+                <input id="bodyFat" type="number" min="1" max="80" step="0.1" placeholder="可选" />
+              </label>
+              <label>腰围 cm
+                <input id="waist" type="number" min="20" max="250" step="0.1" placeholder="可选" />
+              </label>
+            </div>
+            <label>备注
+              <textarea id="weightNote" rows="4" placeholder="比如聚餐、水肿、睡眠差等"></textarea>
+            </label>
+            <button class="primary-btn" type="submit">保存体重</button>
+          </form>
+
+          <article class="panel">
+            <div class="panel-title">
+              <h3>体重历史</h3>
+              <strong id="weightChange">暂无趋势</strong>
+            </div>
+            <div id="weightHistory" class="item-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="report" class="view">
+        <div class="report-grid">
+          <article class="report-hero">
+            <p class="eyebrow">本周结论</p>
+            <h3 id="weeklyConclusion">记录一些数据后，这里会生成周复盘。</h3>
+          </article>
+          <div class="grid-3">
+            <article class="metric-card"><span>平均热量</span><strong id="avgCalories">0</strong><small>kcal / 天</small></article>
+            <article class="metric-card"><span>训练完成</span><strong id="reportWorkoutCount">0</strong><small>次</small></article>
+            <article class="metric-card"><span>体重变化</span><strong id="reportWeightDelta">暂无</strong><small>本周</small></article>
+          </div>
+          <article class="panel">
+            <h3>关键发现</h3>
+            <div id="insights" class="insight-list"></div>
+          </article>
+          <article class="panel">
+            <h3>下周建议</h3>
+            <p id="nextAdvice" class="muted">持续记录 3 天以上后，建议会更有参考价值。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="settings" class="view">
+        <form class="form-card wide" id="goalForm">
+          <h3>目标设置</h3>
+          <div class="grid-2">
+            <label>当前体重 kg
+              <input id="goalCurrentWeight" type="number" min="20" max="250" step="0.1" required />
+            </label>
+            <label>目标体重 kg
+              <input id="goalTargetWeight" type="number" min="20" max="250" step="0.1" required />
+            </label>
+            <label>每日热量目标 kcal
+              <input id="goalCaloriesInput" type="number" min="500" max="8000" required />
+            </label>
+            <label>每周训练次数
+              <input id="goalWorkouts" type="number" min="0" max="14" required />
+            </label>
+            <label>蛋白质目标 g
+              <input id="goalProtein" type="number" min="1" required />
+            </label>
+            <label>碳水目标 g
+              <input id="goalCarbs" type="number" min="1" required />
+            </label>
+            <label>脂肪目标 g
+              <input id="goalFat" type="number" min="1" required />
+            </label>
+          </div>
+          <button class="primary-btn" type="submit">保存目标</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="customFoodDialog">
+    <form method="dialog" class="dialog-card" id="customFoodForm">
+      <h3>自定义食物</h3>
+      <label>名称<input id="customFoodName" required /></label>
+      <div class="grid-2">
+        <label>单位<input id="customFoodUnit" value="g" required /></label>
+        <label>热量 kcal<input id="customFoodCalories" type="number" min="0" required /></label>
+        <label>蛋白质 g<input id="customFoodProtein" type="number" min="0" step="0.1" required /></label>
+        <label>碳水 g<input id="customFoodCarbs" type="number" min="0" step="0.1" required /></label>
+        <label>脂肪 g<input id="customFoodFat" type="number" min="0" step="0.1" required /></label>
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary-btn" value="cancel" type="button" id="closeFoodDialog">取消</button>
+        <button class="primary-btn" value="default" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
